@@ -8,6 +8,10 @@ import org.leetcode.requests.Client;
 public class Main {
   public static void main(String[] args) throws IOException, InterruptedException, ClassNotFoundException,
       IllegalAccessException, InvocationTargetException, NoSuchMethodException {
+	  if(args.length == 0) {
+		  IO.print("provide atleast 1 argument in the command line");
+		  System.exit(1);
+	  }
     Client client = new Client();
     String response = "";
     switch (args[0]) {

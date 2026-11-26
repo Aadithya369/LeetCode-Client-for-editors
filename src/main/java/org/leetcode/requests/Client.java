@@ -51,7 +51,12 @@ public class Client {
           .build();
 
       HttpResponse<String> response = client.send(request, BodyHandlers.ofString());
-      // System.out.println(response.body());
+      if (response.statusCode() == 400) {
+        IO.println(response.statusCode());
+        IO.println("make sure the cookies are valid and set correctly");
+        System.exit(1);
+      }
+
       return String.valueOf(response.body());
     } catch (Exception e) {
       return String.valueOf(e.getStackTrace());
@@ -72,6 +77,7 @@ public class Client {
     return content;
   }
 
+  @SuppressWarnings("unused")
   private String getjsoupResponseForAURL(String url) throws IOException {
     Document doc = Jsoup.connect("https://leetcode.com" + url)
         .header("content-type", "application/json")
@@ -103,6 +109,11 @@ public class Client {
 
       HttpResponse<String> response = client.send(request, BodyHandlers.ofString());
       JsonNode jsonNode = new ObjectMapper().readTree(response.body());
+      if (response.statusCode() == 400) {
+        IO.println(response.statusCode());
+        IO.println("make sure the cookies are valid and set correctly");
+        System.exit(1);
+      }
       return jsonNode.get("submission_id").toString();
     } catch (Exception e) {
       return String.valueOf(e.getStackTrace());
@@ -126,6 +137,11 @@ public class Client {
       TimeUnit.SECONDS.sleep(2);
 
       HttpResponse<String> response = client.send(request, BodyHandlers.ofString());
+      if (response.statusCode() == 400) {
+        IO.println(response.statusCode());
+        IO.println("make sure the cookies are valid and set correctly");
+        System.exit(1);
+      }
       return response.body();
     }
   }
@@ -174,7 +190,7 @@ public class Client {
     QuestionOfToday questionOfToday = objectMapper.readValue(getResponse(Queries.getQuestionOfToday()),
         QuestionOfToday.class);
     String url = questionOfToday.getData().getActiveDailyCodingChallengeQuestion().getLink();
-    return url.split("/")[2];
+    return getProblem(url.split("/")[2]);
   }
 
   public String getProblem(String title) throws IOException {

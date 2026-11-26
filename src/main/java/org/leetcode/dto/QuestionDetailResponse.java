@@ -666,7 +666,6 @@ public class QuestionDetailResponse {
     private String title;
     private String translatedTitle;
     private boolean isPaidOnly;
-    private boolean paidOnly;
 
     public String getDifficulty() {
       return difficulty;
@@ -705,7 +704,6 @@ public class QuestionDetailResponse {
     }
 
     public void setPaidOnly(boolean paidOnly) {
-      this.paidOnly = paidOnly;
     }
   }
 
