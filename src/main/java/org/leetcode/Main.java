@@ -1,18 +1,52 @@
 package org.leetcode;
 
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
+import java.util.Scanner;
+import java.nio.file.Files;
+import java.io.File;
+import java.nio.file.Path;
 
 import org.leetcode.requests.Client;
 
 public class Main {
+  static String cookie, csrf;
+  public static Boolean SystemReadinessCheck() throws IOException {
+    Path cookiePath = Path.of("/home/aadithya/.local/share/nvim/leetcode/cookies.txt");
+    Path csrfPath = Path.of("/home/aadithya/.local/share/nvim/leetcode/csrf.txt");
+    if (!Files.exists(cookiePath) || !Files.exists(csrfPath)) {
+      IO.println("seems like cookies are not present...");
+      Scanner sc = new Scanner(System.in, System.getProperty("stdin.encoding"));
+      IO.readln("Enter cookie: ");
+      IO.readln("Enter csrf: ");
+      IO.println("Enter cookie: ");
+      IO.println("Enter csrf: ");
+      if(cookie == null || csrf == null){
+        return false;
+      }
+      new File("/home/aadithya/.local/share/nvim/leetcode/").mkdir();
+      Files.createFile(cookiePath);
+      Files.createFile(csrfPath);
+      Files.writeString(cookiePath, cookie);
+      Files.writeString(csrfPath, csrf);
+    }
+    else{
+      cookie = Files.readString(cookiePath);
+      csrf = Files.readString(csrfPath);
+    }
+    return true;
+  }
+
   public static void main(String[] args) throws IOException, InterruptedException, ClassNotFoundException,
-      IllegalAccessException, InvocationTargetException, NoSuchMethodException {
-	  if(args.length == 0) {
-		  IO.print("provide atleast 1 argument in the command line");
-		  System.exit(1);
-	  }
-    Client client = new Client();
+      IllegalAccessException, NoSuchMethodException {
+    if(!SystemReadinessCheck()){
+      IO.println("system is not ready yet");
+      System.exit(1);
+    }
+    if (args.length == 0) {
+      IO.print("provide atleast 1 argument in the command line");
+      System.exit(1);
+    }
+    Client client = new Client(cookie, csrf);
     String response = "";
     switch (args[0]) {
       case "1":

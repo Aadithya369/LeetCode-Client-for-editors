@@ -3,6 +3,8 @@ package org.leetcode.requests;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -32,9 +34,15 @@ import tools.jackson.databind.ObjectMapper;
  */
 public class Client {
 
+  String cookie, csrf;
   StringBuilder res = new StringBuilder();
   ObjectMapper objectMapper = new ObjectMapper();
   ProblemsetQuestionListV2 problemsetQuestionListV2;
+
+  public Client(String cookie, String csrf){
+    this.cookie = cookie;
+    this.csrf = csrf;
+  }
 
   private String getResponse(String POSTBody) {
     try (HttpClient client = HttpClient.newBuilder().build();) {
@@ -42,8 +50,8 @@ public class Client {
       HttpRequest request = HttpRequest.newBuilder()
           .uri(URI.create("https://leetcode.com/graphql"))
           .header("content-type", "application/json")
-          .header("Cookie", System.getenv("LEETCODE_COOKIE"))
-          .header("x-csrftoken", System.getenv("LEETCODE_CSRF"))
+          .header("Cookie", cookie)
+          .header("x-csrftoken", csrf)
           .header("Origin", "https://leetcode.com/")
           .header("Referer", "https://leetcode.com/problemset/")
           .header("User-Agent", "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0")
@@ -66,8 +74,8 @@ public class Client {
   private String getjsoupResponse(String title) throws IOException {
     Document doc = Jsoup.connect("https://leetcode.com/problems/" + title + "/description")
         .header("content-type", "application/json")
-        .header("Cookie", System.getenv("LEETCODE_COOKIE"))
-        .header("x-csrftoken", System.getenv("LEETCODE_CSRF"))
+        .header("Cookie", cookie)
+        .header("x-csrftoken", csrf)
         .header("Origin", "https://leetcode.com/")
         .header("Referer", "https://leetcode.com")
         .header("User-Agent", "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0")
@@ -81,8 +89,8 @@ public class Client {
   private String getjsoupResponseForAURL(String url) throws IOException {
     Document doc = Jsoup.connect("https://leetcode.com" + url)
         .header("content-type", "application/json")
-        .header("Cookie", System.getenv("LEETCODE_COOKIE"))
-        .header("x-csrftoken", System.getenv("LEETCODE_CSRF"))
+        .header("Cookie", cookie)
+        .header("x-csrftoken", csrf)
         .header("Origin", "https://leetcode.com/")
         .header("Referer", "https://leetcode.com/problemset/")
         .header("User-Agent", "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0")
@@ -98,8 +106,8 @@ public class Client {
       HttpRequest request = HttpRequest.newBuilder()
           .uri(URI.create("https://leetcode.com/" + "problems/" + problemTitleSlug + "/submit/"))
           .header("content-type", "application/json")
-          .header("Cookie", System.getenv("LEETCODE_COOKIE"))
-          .header("x-csrftoken", System.getenv("LEETCODE_CSRF"))
+          .header("Cookie", cookie)
+          .header("x-csrftoken", csrf)
           .header("Origin", "https://leetcode.com/")
           .header("Referer",
               "https://leetcode.com/problems/" + problemTitleSlug)
@@ -127,8 +135,8 @@ public class Client {
       HttpRequest request = HttpRequest.newBuilder()
           .uri(URI.create("https://leetcode.com/submissions/detail/" + submissionId + "/v2/check/"))
           .header("content-type", "application/json")
-          .header("Cookie", System.getenv("LEETCODE_COOKIE"))
-          .header("x-csrftoken", System.getenv("LEETCODE_CSRF"))
+          .header("Cookie", cookie)
+          .header("x-csrftoken", csrf)
           .header("Origin", "https://leetcode.com/")
           .header("Referer",
               "https://leetcode.com/problems/" + problemTitleSlug + "submissions/" + submissionId + "/")

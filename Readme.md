@@ -41,4 +41,4 @@ switch (args[0]) {
       default:
         response = "wrong argument";
 ```
-Set the `$LEETCODE_COOKIE` and `$LEETCODE_CSRF` to valid tokens obtained from a valid leetcode session.
+obtain the cookie and csrf token from any graphql query from your browser dev tools (copy value)
