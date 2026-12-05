@@ -1,44 +1,46 @@
 package org.leetcode;
 
-import java.io.IOException;
-import java.util.Scanner;
-import java.nio.file.Files;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.leetcode.requests.Client;
 
+import tools.jackson.databind.ObjectMapper;
+
+class Cookies {
+  String csrf;
+  String cookie;
+}
+
 public class Main {
   static String cookie, csrf;
+
   public static Boolean SystemReadinessCheck() throws IOException {
-    Path cookiePath = Path.of("/home/aadithya/.local/share/nvim/leetcode/cookies.txt");
-    Path csrfPath = Path.of("/home/aadithya/.local/share/nvim/leetcode/csrf.txt");
-    if (!Files.exists(cookiePath) || !Files.exists(csrfPath)) {
+    Cookies cookies = new Cookies();
+    ObjectMapper objectMapper = new ObjectMapper();
+    File cookiePath = new File("/home/aadithya/.local/share/nvim/leetcode/cookies.json");
+    if (!Files.exists(Path.of(cookiePath.toString()))) {
       IO.println("seems like cookies are not present...");
-      Scanner sc = new Scanner(System.in, System.getProperty("stdin.encoding"));
-      IO.readln("Enter cookie: ");
-      IO.readln("Enter csrf: ");
-      IO.println("Enter cookie: ");
-      IO.println("Enter csrf: ");
-      if(cookie == null || csrf == null){
+      cookie = IO.readln("Enter cookie: ");
+      csrf = IO.readln("Enter csrf: ");
+      if (cookie == null || csrf == null) {
         return false;
       }
       new File("/home/aadithya/.local/share/nvim/leetcode/").mkdir();
-      Files.createFile(cookiePath);
-      Files.createFile(csrfPath);
-      Files.writeString(cookiePath, cookie);
-      Files.writeString(csrfPath, csrf);
-    }
-    else{
-      cookie = Files.readString(cookiePath);
-      csrf = Files.readString(csrfPath);
+      objectMapper.writeValue(cookiePath, Cookies.class);
+    } else {
+      cookies = objectMapper.readValue(cookiePath.toString(), Cookies.class);
+      cookie = cookies.cookie;
+      csrf = cookies.csrf;
     }
     return true;
   }
 
   public static void main(String[] args) throws IOException, InterruptedException, ClassNotFoundException,
       IllegalAccessException, NoSuchMethodException {
-    if(!SystemReadinessCheck()){
+    if (!SystemReadinessCheck()) {
       IO.println("system is not ready yet");
       System.exit(1);
     }
