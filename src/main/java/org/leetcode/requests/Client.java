@@ -3,13 +3,13 @@ package org.leetcode.requests;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 
 import org.jsoup.Jsoup;
@@ -39,13 +39,13 @@ public class Client {
   ObjectMapper objectMapper = new ObjectMapper();
   ProblemsetQuestionListV2 problemsetQuestionListV2;
 
-  public Client(String cookie, String csrf){
+  public Client(String cookie, String csrf) {
     this.cookie = cookie;
     this.csrf = csrf;
   }
 
   private String getResponse(String POSTBody) {
-    try (HttpClient client = HttpClient.newBuilder().build();) {
+    try (HttpClient client = HttpClient.newBuilder().build()) {
 
       HttpRequest request = HttpRequest.newBuilder()
           .uri(URI.create("https://leetcode.com/graphql"))
@@ -81,8 +81,7 @@ public class Client {
         .header("User-Agent", "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0")
         .get();
     Element meta = doc.selectFirst("meta[name=description]");
-    String content = Parser.unescapeEntities(meta.attr("content"), false);
-    return content;
+    return Parser.unescapeEntities(meta.attr("content"), false);
   }
 
   @SuppressWarnings("unused")
@@ -96,8 +95,8 @@ public class Client {
         .header("User-Agent", "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0")
         .get();
     Element meta = doc.selectFirst("meta[name=description]");
-    String content = Parser.unescapeEntities(meta.attr("content"), false);
-    return content;
+    return Parser.unescapeEntities(meta.attr("content"), false);
+
   }
 
   private String sendSubmitRequest(String problemTitleSlug, String POSTBody) {
@@ -147,15 +146,18 @@ public class Client {
       HttpResponse<String> response = client.send(request, BodyHandlers.ofString());
       if (response.statusCode() == 400) {
         IO.println(response.statusCode());
-        IO.println("make sure the cookies are valid and set correctly");
+        IO.println("invalid cookies");
         System.exit(1);
       }
       return response.body();
     }
   }
 
-  public String getProblemList() {
-
+  public String getProblemList() throws IOException {
+    String path = "/home/aadithya/.local/state/nvim/leetcode/cookies.txt";
+    if (Files.exists(Path.of(path))) {
+      return Files.readString(Path.of(path)).toString();
+    }
     for (int i = 0; i < 50; i++) {
       problemsetQuestionListV2 = objectMapper
           .readValue(getResponse(Queries.getProblemsetQuestionListV2(i * 100)), ProblemsetQuestionListV2.class);
@@ -163,7 +165,8 @@ public class Client {
       problemsetQuestionListV2.getData().getProblemsetQuestionListV2().getQuestions().stream()
           .forEach(x -> res.append(x.getId() + ".").append(x.getTitle()).append("\n"));
     }
-
+    Files.createFile(Path.of(path));
+    Files.writeString(Path.of(path), res.toString());
     return res.toString();
   }
 
