@@ -154,9 +154,9 @@ public class Client {
   }
 
   public String getProblemList() throws IOException {
-    String path = "/home/aadithya/.local/state/nvim/leetcode/cookies.txt";
-    if (Files.exists(Path.of(path))) {
-      return Files.readString(Path.of(path)).toString();
+    Path path = Path.of(System.getProperty("user.home")).resolve(".local/share/nvim/leetcode/problemList.txt");
+    if (Files.exists(path)) {
+      return Files.readString(path);
     }
     for (int i = 0; i < 50; i++) {
       problemsetQuestionListV2 = objectMapper
@@ -165,8 +165,8 @@ public class Client {
       problemsetQuestionListV2.getData().getProblemsetQuestionListV2().getQuestions().stream()
           .forEach(x -> res.append(x.getId() + ".").append(x.getTitle()).append("\n"));
     }
-    Files.createFile(Path.of(path));
-    Files.writeString(Path.of(path), res.toString());
+    Files.createFile(path);
+    Files.writeString(path, res.toString());
     return res.toString();
   }
 
