@@ -163,19 +163,26 @@ public class Client {
           .readValue(getResponse(Queries.getProblemsetQuestionListV2(i * 100)), ProblemsetQuestionListV2.class);
 
       problemsetQuestionListV2.getData().getProblemsetQuestionListV2().getQuestions().stream()
-          .forEach(x -> res.append(x.getId() + ".").append(x.getTitle()).append("\n"));
+          .forEach(x -> res.append(x.getQuestionFrontendId() + ".").append(x.getTitle()).append("\n"));
     }
     Files.createFile(path);
     Files.writeString(path, res.toString());
-    return res.toString();
+    return Files.readString(path);
   }
 
-  public String getSolvedProblemList() {
+  public String getSolvedProblemList() throws IOException {
+    Path path = Path.of(System.getProperty("User.home")).resolve(".local/share/nvim/leetcode/solvedProblemList");
+    if (Files.exists(path)) {
+      return Files.readString(path);
+    }
     SolvedProblemList solvedProblemList = objectMapper
         .readValue(getResponse(Queries.getSolvedProblems()), SolvedProblemList.class);
     solvedProblemList.getData().getProblemsetQuestionListV2().getQuestions()
         .forEach(x -> res.append(x.getTitle()).append("\n"));
-    return res.toString();
+
+    Files.createFile(path);
+    Files.writeString(path, res);
+    return Files.readString(path);
   }
 
   public String getRandomQuestion() throws IOException {

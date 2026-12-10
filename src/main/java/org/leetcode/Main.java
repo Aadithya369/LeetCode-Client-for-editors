@@ -6,38 +6,42 @@ import java.nio.file.Path;
 
 import org.leetcode.requests.Client;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import tools.jackson.databind.ObjectMapper;
 
-class Cookies {
-  @JsonProperty
-  String csrf;
-  @JsonProperty
-  String cookie;
+// class Cookies {
+//   @JsonProperty
+//   String csrf;
+//   @JsonProperty
+//   String cookie;
+//
+// }
 
+record Creds(String csrf, String cookie) {
+  public Creds(String csrf, String cookie) {
+    this.csrf = csrf;
+    this.cookie = cookie;
+  }
 }
 
 public class Main {
   static String cookie, csrf;
 
   public static Boolean SystemReadinessCheck() throws IOException {
-    Cookies cookies = new Cookies();
+    Creds creds;
     ObjectMapper objectMapper = new ObjectMapper();
     Path cookiePath = Path.of(System.getProperty("user.home")).resolve(".local/share/nvim/leetcode/cookies.json");
     if (!Files.exists(cookiePath)) {
       IO.println("seems like cookies are not present...");
-      cookies.cookie = IO.readln("Enter cookie: ");
-      cookies.csrf = IO.readln("Enter csrf: ");
-      if (cookies.cookie == null || cookies.csrf == null) {
+      cookie = IO.readln("Enter cookie: ");
+      csrf = IO.readln("Enter csrf: ");
+      if (cookie == null || csrf == null) {
         return false;
       }
+      creds = new Creds(csrf, cookie);
       Files.createDirectories(cookiePath.getParent());
-      objectMapper.writeValue(Files.createFile(cookiePath), cookies);
+      objectMapper.writeValue(Files.createFile(cookiePath), creds);
     } else {
-      cookies = objectMapper.readValue(cookiePath, Cookies.class);
-      cookie = cookies.cookie;
-      csrf = cookies.csrf;
+      creds = objectMapper.readValue(cookiePath, Creds.class);
     }
     return true;
   }
