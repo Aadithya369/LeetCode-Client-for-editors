@@ -269,7 +269,7 @@ public class Client {
 
   }
 
-  public String getSubmissionId(String lang, String id, String titleSlug, String fileName) throws IOException {
+  String getSubmissionId(String lang, String id, String titleSlug, String fileName) throws IOException {
     try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
       StringBuilder sb = new StringBuilder();
       String line;
@@ -289,7 +289,7 @@ public class Client {
     }
   }
 
-  public String getCodeSnippets(String titleSlug, String langSlug) {
+  private String getCodeSnippets(String titleSlug, String langSlug) {
     QuestionDetailResponse questionDetailResponse = objectMapper
         .readValue(getResponse(Queries.getQuestionDetail(titleSlug)), QuestionDetailResponse.class);
 
@@ -299,7 +299,7 @@ public class Client {
     return res.toString();
   }
 
-  public String getExampleTestCases(String titleSlug) {
+  private String getExampleTestCases(String titleSlug) {
     QuestionDetailResponse questionDetailResponse = objectMapper
         .readValue(getResponse(Queries.getQuestionDetail(titleSlug)), QuestionDetailResponse.class);
 
@@ -308,7 +308,7 @@ public class Client {
     return res.toString();
   }
 
-  public String getListOfLanguages(String titleSlug) {
+  private String getListOfLanguages(String titleSlug) {
     QuestionDetailResponse questionDetailResponse = objectMapper
         .readValue(getResponse(Queries.getQuestionDetail(titleSlug)), QuestionDetailResponse.class);
 
