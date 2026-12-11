@@ -33,7 +33,7 @@ import tools.jackson.databind.ObjectMapper;
  * Client
  */
 public class Client {
-
+  String leetRootDir = ".local/share/nvim/leetcode/";
   String cookie, csrf;
   StringBuilder res = new StringBuilder();
   ObjectMapper objectMapper = new ObjectMapper();
@@ -64,7 +64,6 @@ public class Client {
         IO.println("make sure the cookies are valid and set correctly");
         System.exit(1);
       }
-
       return String.valueOf(response.body());
     } catch (Exception e) {
       return String.valueOf(e.getStackTrace());
@@ -154,7 +153,7 @@ public class Client {
   }
 
   public String getProblemList() throws IOException {
-    Path path = Path.of(System.getProperty("user.home")).resolve(".local/share/nvim/leetcode/problemList.txt");
+    Path path = Path.of(System.getProperty("user.home")).resolve(leetRootDir).resolve("problemList.txt");
     if (Files.exists(path)) {
       return Files.readString(path);
     }
@@ -171,7 +170,7 @@ public class Client {
   }
 
   public String getSolvedProblemList() throws IOException {
-    Path path = Path.of(System.getProperty("User.home")).resolve(".local/share/nvim/leetcode/solvedProblemList");
+    Path path = Path.of(System.getProperty("User.home")).resolve(leetRootDir).resolve("solvedProblemList.txt");
     if (Files.exists(path)) {
       return Files.readString(path);
     }
@@ -188,12 +187,27 @@ public class Client {
   public String getRandomQuestion() throws IOException {
     RandomQuestion randomQuestion = objectMapper.readValue(getResponse(Queries.getRandomQuesiton()),
         RandomQuestion.class);
-    return randomQuestion.getData().getRandomQuestionV2().getTitleSlug();
+    Path path = Path.of(System.getProperty("user.name")).resolve(leetRootDir).resolve("questions/")
+        .resolve(randomQuestion.getData().getRandomQuestionV2().getTitleSlug() + ".txt");
+    if (Files.exists(path)) {
+      return Files.readString(path);
+    }
+    Files.createFile(path);
+    Files.writeString(path, getjsoupResponse(randomQuestion.getData().getRandomQuestionV2().getTitleSlug()));
+    return Files.readString(path);
   }
 
   public String getPrevQuesiton(String currentQuestion) throws IOException {
     LearningContextResponse learningContextResponse = objectMapper
         .readValue(getResponse(Queries.getLearningContext(currentQuestion)), LearningContextResponse.class);
+    Path path = Path.of(System.getProperty("user.home")).resolve(leetRootDir).resolve("questions/").resolve(
+        learningContextResponse.getData().getLearningContextV2().getPreviousQuestion().getTitleSlug() + ".txt");
+    if (Files.exists(path)) {
+      return Files.readString(path);
+    }
+    Files.createFile(path);
+    Files.writeString(path, getjsoupResponse(
+        learningContextResponse.getData().getLearningContextV2().getPreviousQuestion().getTitleSlug()));
     return learningContextResponse.getData().getLearningContextV2().getPreviousQuestion().getTitleSlug();
   }
 
@@ -201,18 +215,39 @@ public class Client {
     LearningContextResponse learningContextResponse = objectMapper.readValue(
         getResponse(Queries.getLearningContext(currentQuestion)),
         LearningContextResponse.class);
-    return learningContextResponse.getData().getLearningContextV2().getNextQuestion().getTitleSlug();
+    Path path = Path.of(System.getProperty("user.home")).resolve(leetRootDir).resolve("problems/")
+        .resolve(learningContextResponse.getData().getLearningContextV2().getNextQuestion().getTitleSlug());
+    if (Files.exists(path)) {
+      return Files.readString(path);
+    }
+    Files.createFile(path);
+    Files.writeString(path,
+        getjsoupResponse(learningContextResponse.getData().getLearningContextV2().getNextQuestion().getTitleSlug()));
+    return Files.readString(path);
   }
 
   public String getQuestionOfToday() throws IOException {
     QuestionOfToday questionOfToday = objectMapper.readValue(getResponse(Queries.getQuestionOfToday()),
         QuestionOfToday.class);
-    String url = questionOfToday.getData().getActiveDailyCodingChallengeQuestion().getLink();
-    return getProblem(url.split("/")[2]);
+    Path path = Path.of(System.getProperty("user.home")).resolve(leetRootDir).resolve("problems/")
+        .resolve(questionOfToday.getData().getActiveDailyCodingChallengeQuestion().getLink().split("/")[2] + ".txt");
+    if (Files.exists(path)) {
+      return Files.readString(path);
+    }
+    String fileName = questionOfToday.getData().getActiveDailyCodingChallengeQuestion().getLink().split("/")[2];
+    Files.createFile(path);
+    Files.writeString(path, getjsoupResponse(fileName));
+    return Files.readString(path);
   }
 
   public String getProblem(String title) throws IOException {
-    return getjsoupResponse(title);
+    Path path = Path.of(System.getProperty("user.home")).resolve(leetRootDir).resolve("problems/");
+    if (Files.exists(path)) {
+      return Files.readString(path);
+    }
+    Files.createFile(path);
+    Files.writeString(path, getjsoupResponse(title));
+    return Files.readString(path);
   }
 
   public String getFavoriteList(String listName) {

@@ -8,14 +8,6 @@ import org.leetcode.requests.Client;
 
 import tools.jackson.databind.ObjectMapper;
 
-// class Cookies {
-//   @JsonProperty
-//   String csrf;
-//   @JsonProperty
-//   String cookie;
-//
-// }
-
 record Creds(String csrf, String cookie) {
   public Creds(String csrf, String cookie) {
     this.csrf = csrf;
@@ -42,6 +34,11 @@ public class Main {
       objectMapper.writeValue(Files.createFile(cookiePath), creds);
     } else {
       creds = objectMapper.readValue(cookiePath, Creds.class);
+      cookie = creds.cookie();
+      csrf = creds.csrf();
+    }
+    if (!Files.exists(Path.of(System.getProperty("user.home")).resolve(".local/share/nvim/leetcode/problems/"))) {
+      Files.createDirectories(Path.of(System.getProperty("user.home")).resolve(".local/share/nvim/leetcode/problems/"));
     }
     return true;
   }
