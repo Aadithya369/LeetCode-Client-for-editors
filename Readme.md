@@ -1,4 +1,4 @@
-# The project is migrated to (https://gitlab.com/aadithyaanandan123/LeetCode-Client-for-editors)[gitlab] and all work is done over there.
+# The project is migrated to [gitlab](https://gitlab.com/aadithyaanandan123/LeetCode-Client-for-editors) and all work is done over there.
 
 The project currently has the required core features working properly. 
 Avaliable features (hope you can understand this)
